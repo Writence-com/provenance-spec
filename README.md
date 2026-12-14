@@ -7,21 +7,21 @@ A journal can keep a signed summary and check its signature years later. It need
 This repository specifies the public data format for Diglot and Copyeditor writing certificates. It is a Writence implementation profile. The release number identifies this specification. The signed field `payload.v` identifies the wire version, either 1 or 2.
 
 - Read [Paper 17](https://writence.com/research/open-writing-provenance) for an editorial walkthrough.
-- Implement the [verification procedure](SPECIFICATION.md) or use the [JavaScript library and CLI](https://github.com/Writence-com/verify).
+- Implement the [verification procedure](SPECIFICATION.md) or use the [JavaScript library and CLI](https://github.com/openauthorship/verify).
 - Inspect the JSON Schemas for the [certificate](schemas/certificate.schema.json) and [key directory](schemas/keys.schema.json).
 - Compare your implementation with the [canonical byte sequences and hashes](examples/vectors.json).
 
 ## Match an exported manuscript
 
-[Paper 18](https://writence.com/research/manuscript-provenance) explains how to check the file received by an editorial office. Profile 1.1 adds a separate [receipt](schemas/receipt.schema.json) without modifying signed certificates. Download the [synthetic PDF and DOCX](examples/manuscript/) and follow [the procedure](SPECIFICATION.md#8-manuscript-receipt). Run it in [Node.js](https://github.com/Writence-com/verify) or [Python](https://github.com/Writence-com/verify-python).
+[Paper 18](https://writence.com/research/manuscript-provenance) explains how to check the file received by an editorial office. Profile 1.1 adds a separate [receipt](schemas/receipt.schema.json) without modifying signed certificates. Download the [synthetic PDF and DOCX](examples/manuscript/) and follow [the procedure](SPECIFICATION.md#8-manuscript-receipt). Run it in [Node.js](https://github.com/openauthorship/verify) or [Python](https://github.com/openauthorship/verify-python).
 
 ## Try a public example
 
 Clone the two repositories next to each other. Use Node.js 22.18 or later. Installation needs access to the npm registry. Verification reads local files only.
 
 ```sh
-git clone https://github.com/Writence-com/provenance-spec.git
-git clone https://github.com/Writence-com/verify.git
+git clone https://github.com/openauthorship/provenance-spec.git
+git clone https://github.com/openauthorship/verify.git
 cd verify
 npm ci --ignore-scripts --no-audit --no-fund
 node bin/verify.js ../provenance-spec/examples/v2.json \
@@ -47,7 +47,7 @@ Please use synthetic records in public issues. Real certificates may contain ide
 
 ## License
 
-© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.1.0, https://github.com/Writence-com/provenance-spec”. Indicate any changes. The separate verifier has its own license.
+© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.1.0, https://github.com/openauthorship/provenance-spec”. Indicate any changes. The separate verifier has its own license.
 
 ## Compare implementations
 
