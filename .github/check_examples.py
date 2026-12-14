@@ -41,3 +41,25 @@ for vector in manifest:
     key = load_pem_public_key(entry["pem"].encode("ascii"))
     key.verify(base64.urlsafe_b64decode(record["signature"] + "=="), message)
     print(vector["file"], vector["sha256"], "OK")
+
+receipt_schema = schema("receipt")
+directory = examples / "manuscript"
+trust = json.loads((directory / "keys.json").read_bytes())
+schema("keys").validate(trust)
+assert trust["certificateKeys"][:-1] == keys["certificateKeys"]
+certificate = json.loads((examples / "v2.json").read_bytes())
+for fmt in ("pdf", "docx"):
+    blob = (directory / f"manuscript.{fmt}").read_bytes()
+    receipt = json.loads((directory / f"{fmt}.receipt.json").read_bytes())
+    receipt_schema.validate(receipt)
+    p = receipt["payload"]
+    assert p["format"] == fmt and len(blob) == p["byteLength"]
+    assert hashlib.sha256(blob).hexdigest() == p["sha256"]
+    assert p["certificateId"] == certificate["certificateId"]
+    assert p["issuedAt"] >= certificate["issuedAt"]
+    assert p["payloadSha256"] == hashlib.sha256(rfc8785.dumps(certificate["payload"])).hexdigest()
+    [entry] = [k for k in trust["certificateKeys"] if k["keyId"] == p["signingKeyId"]]
+    load_pem_public_key(entry["pem"].encode("ascii")).verify(
+        base64.urlsafe_b64decode(receipt["signature"] + "=="), rfc8785.dumps(p)
+    )
+    print(fmt, p["sha256"], "OK")

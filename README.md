@@ -1,6 +1,6 @@
 # Open Writing Provenance Protocol
 
-**Writence certificate profile 1.0.0 · 14 December 2026**
+**Writence certificate profile 1.1.0 · 14 December 2026**
 
 A journal can keep a signed summary and check its signature years later. It needs the original certificate JSON and an independently trusted copy of the publisher's public keys. No account or callback to Writence is required for this check.
 
@@ -10,6 +10,10 @@ This repository specifies the public data format for Diglot and Copyeditor writi
 - Implement the [verification procedure](SPECIFICATION.md) or use the [JavaScript library and CLI](https://github.com/Writence-com/verify).
 - Inspect the JSON Schemas for the [certificate](schemas/certificate.schema.json) and [key directory](schemas/keys.schema.json).
 - Compare your implementation with the [canonical byte sequences and hashes](examples/vectors.json).
+
+## Match an exported manuscript
+
+[Paper 18](https://writence.com/research/manuscript-provenance) explains how to check the file received by an editorial office. Profile 1.1 adds a separate [receipt](schemas/receipt.schema.json) without modifying signed certificates. Download the [synthetic PDF and DOCX](examples/manuscript/) and follow [the procedure](SPECIFICATION.md#8-manuscript-receipt). Run it in [Node.js](https://github.com/Writence-com/verify) or [Python](https://github.com/Writence-com/verify-python).
 
 ## Try a public example
 
@@ -33,7 +37,7 @@ Expect `signature_valid`, document `match` and revocation `unknown`. Every key i
 | [v2](examples/v2.json) | Separate certificate key, content digest, coverage, optional checklist, Unicode and extension fields |
 | [v2 with revision history](examples/v2-revisions.json) | Primary key, revision summaries without the optional event-chain digest |
 
-The [independent Python check](.github/check_examples.py) validates both schemas, serializes the payloads using RFC 8785, checks their hashes and verifies the Ed25519 signatures. See [CI](.github/workflows/conformance.yml) for exact dependencies.
+The [independent Python check](.github/check_examples.py) validates all three schemas, serializes the payloads using RFC 8785, checks their hashes and verifies the Ed25519 signatures. See [CI](.github/workflows/conformance.yml) for exact dependencies.
 
 ## What may a reader conclude?
 
@@ -43,4 +47,16 @@ Please use synthetic records in public issues. Real certificates may contain ide
 
 ## License
 
-© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.0.0, https://github.com/Writence-com/provenance-spec”. Indicate any changes. The separate verifier has its own license.
+© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.1.0, https://github.com/Writence-com/provenance-spec”. Indicate any changes. The separate verifier has its own license.
+
+## Compare implementations
+
+Run the following from the root of this repository with Python 3.10+, the installed Python CLI and a checkout of the Node.js verifier with dependencies installed. Each command runs eleven synthetic cases, including a one-byte change, a swapped file and a reported revocation. A third-party CLI can use the same arguments and JSON output.
+
+```sh
+python3 conformance/check.py node ../verify/bin/verify.js > node-results.json
+python3 conformance/check.py writence-verify > python-results.json
+diff -u node-results.json python-results.json
+```
+
+A successful run ends with no differences. This suite checks these examples only. It cannot certify a deployment or evaluate the quality of editorial decisions.

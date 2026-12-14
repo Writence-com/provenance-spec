@@ -1,6 +1,6 @@
 # Open Writing Provenance Protocol
 
-**Certificate profile 1.0.0 · Writence · 14 December 2026**
+**Certificate profile 1.1.0 · Writence · 14 December 2026**
 
 ## 1. Scope
 
@@ -88,4 +88,30 @@ Reproduce the exact canonical files and hashes in [examples](examples/). The exa
 
 An archived certificate can identify a manuscript even when name and domain are hidden. Keep records inside the editorial or institutional channel approved for the work. For a blind review, withhold identifiers and public links from reviewers when required. Never edit a signed field to redact it and present the result as the same signed record.
 
-This release defines a summary format only. It does not export private event logs, establish independent timestamps or include a signed revocation list.
+This release supports optional export receipts. It does not export private event logs, establish independent timestamps or include a signed revocation list.
+
+## 8. Manuscript receipt
+
+Profile 1.1 adds one detached JSON object per rendered file. It leaves v1 and v2 certificates unchanged. A reader that understands only certificates cannot report an export match. See the [schema](schemas/receipt.schema.json) and [fixtures](examples/manuscript/).
+
+### Issuer
+
+1. Require an authenticated owner, an active signed certificate with a body digest, and the same document ID, title and exact stored body digest as at issue. Use the checked body snapshot for rendering. Reject samples and stale revisions. Only the issuer renders the file. A caller-supplied digest or upload cannot establish this relationship.
+2. Use the final PDF or DOCX bytes without rewriting them. For each file of 1 through 67,108,864 bytes, set the signed fields below. Sign the canonical receipt payload per §§4–6 with an eligible issuer certificate key. The top-level object contains only this payload and its signature. An issuer MAY use a different key in the same trusted directory after rotation.
+3. Return the unchanged certificate, receipt and file. A ZIP is optional transport. No archive name, filename or local revision label is trusted. The issuer MUST NOT include a trust directory as authority for the submission.
+
+| Signed field | Meaning |
+| --- | --- |
+| `type` | Exact string `writence.manuscript.v1` separating this message from a certificate |
+| `certificateId`, `payloadSha256` | Signed certificate identifier and lowercase SHA-256 of the entire canonical certificate payload from §4 |
+| `format`, `sha256`, `byteLength` | Issuer-declared `pdf` or `docx`, lowercase SHA-256 and exact length of the raw exported bytes |
+| `issuedAt`, `signingKeyId` | Receipt time (at or after certificate issue) and receipt key ID per §§3–5 |
+
+### Reader
+
+1. Verify the certificate per §§2–6. Require a signed body digest. The user must supply both the receipt and file to request an export comparison. Do not silently downgrade an incomplete comparison to a certificate-only check.
+2. Parse the receipt as a bare JSON object under the same byte, number and duplicate-name rules. Enforce the closed schema and calendar dates. Independently select the receipt key per §5. Verify the receipt signature over its own canonical payload and check its own key window.
+3. Require both the ID and the certificate payload digest to match and reject a receipt issued before the certificate. Compare both file length and SHA-256 with the signed values. Never extract text or repair, resave or decompress the manuscript for this comparison.
+4. Distinguish invalid receipts, unknown keys, invalid signatures, ineligible keys, unrelated certificates and differing files. Only a full match qualifies as an export match. Keep the certificate signature result separate. Current revocation stays unknown offline.
+
+A match only links bytes to the issuer's render assertion. Render settings, references and attachments can change independently of the recorded body. The receipt cannot establish visual or semantic equivalence, manuscript order, file safety or author identity. Do not send a potentially identifying bundle to blind reviewers.
