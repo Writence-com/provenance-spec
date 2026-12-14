@@ -1,0 +1,46 @@
+# Open Writing Provenance Protocol
+
+**Writence certificate profile 1.0.0 · 14 December 2026**
+
+A journal can keep a signed summary and check its signature years later. It needs the original certificate JSON and an independently trusted copy of the publisher's public keys. No account or callback to Writence is required for this check.
+
+This repository specifies the public data format for Diglot and Copyeditor writing certificates. It is a Writence implementation profile. The release number identifies this specification. The signed field `payload.v` identifies the wire version, either 1 or 2.
+
+- Read [Paper 17](https://writence.com/research/open-writing-provenance) for an editorial walkthrough.
+- Implement the [verification procedure](SPECIFICATION.md) or use the [JavaScript library and CLI](https://github.com/Writence-com/verify).
+- Inspect the JSON Schemas for the [certificate](schemas/certificate.schema.json) and [key directory](schemas/keys.schema.json).
+- Compare your implementation with the [canonical byte sequences and hashes](examples/vectors.json).
+
+## Try a public example
+
+Clone the two repositories next to each other. Use Node.js 22.18 or later. Installation needs access to the npm registry. Verification reads local files only.
+
+```sh
+git clone https://github.com/Writence-com/provenance-spec.git
+git clone https://github.com/Writence-com/verify.git
+cd verify
+npm ci --ignore-scripts --no-audit --no-fund
+node bin/verify.js ../provenance-spec/examples/v2.json \
+  --keys ../provenance-spec/examples/keys.json \
+  --document ../provenance-spec/examples/document.txt
+```
+
+Expect `signature_valid`, document `match` and revocation `unknown`. Every key in the examples is synthetic. Use these keys only with the examples.
+
+| Record | Purpose |
+| --- | --- |
+| [v1](examples/v1.json) | Historical 16-digit key suffix, previous public key, no document hash |
+| [v2](examples/v2.json) | Separate certificate key, content digest, coverage, optional checklist, Unicode and extension fields |
+| [v2 with revision history](examples/v2-revisions.json) | Primary key, revision summaries without the optional event-chain digest |
+
+The [independent Python check](.github/check_examples.py) validates both schemas, serializes the payloads using RFC 8785, checks their hashes and verifies the Ed25519 signatures. See [CI](.github/workflows/conformance.yml) for exact dependencies.
+
+## What may a reader conclude?
+
+A valid signature ties the signed fields to the selected public key. An exact document match also ties the supplied bytes to the signed digest. Neither result identifies the person who wrote the document, establishes originality, verifies citations or determines whether assistance complied with a policy. The summary alone cannot reproduce a private edit history. An offline reader cannot establish current revocation status.
+
+Please use synthetic records in public issues. Real certificates may contain identifying information, including a manuscript title, timestamps and checklist notes.
+
+## License
+
+© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.0.0, https://github.com/Writence-com/provenance-spec”. Indicate any changes. The separate verifier has its own license.
