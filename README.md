@@ -4,7 +4,7 @@
 
 A journal can keep a signed summary and check its signature years later. It needs the original certificate JSON and an independently trusted copy of the publisher's public keys. No account or callback to Writence is required for this check.
 
-This repository specifies the public data format for Diglot and Copyeditor writing certificates. It is a Writence implementation profile. The release number identifies this specification. The signed field `payload.v` identifies the wire version, either 1 or 2.
+This repository specifies the public data format for Diglot and Copyeditor writing certificates. It is a Writence implementation profile. The release number identifies this specification. A patch release such as 1.1.1 updates repository documents only and leaves the profile text, schemas and examples of 1.1.0 unchanged. The signed field `payload.v` identifies the wire version, either 1 or 2.
 
 - Read [Paper 17](https://writence.com/research/open-writing-provenance) for an editorial walkthrough.
 - Implement the [verification procedure](SPECIFICATION.md) or use the [JavaScript library and CLI](https://github.com/openauthorship/verify).
