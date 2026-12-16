@@ -1,3 +1,5 @@
+# Copyright 2026 Writence
+# SPDX-License-Identifier: Apache-2.0
 """Independent check of the public vectors. Run from the repository root."""
 import base64
 import hashlib

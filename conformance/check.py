@@ -1,3 +1,5 @@
+# Copyright 2026 Writence
+# SPDX-License-Identifier: Apache-2.0
 """Run a compatible CLI on synthetic records only. Uses Python 3.10+ standard library."""
 
 import json

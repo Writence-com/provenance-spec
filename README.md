@@ -47,7 +47,7 @@ Please use synthetic records in public issues. Real certificates may contain ide
 
 ## License
 
-© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.1.0, https://github.com/openauthorship/provenance-spec”. Indicate any changes. The separate verifier has its own license.
+© 2026 Writence. The specification, schemas and examples are available under [CC BY 4.0](LICENSE). For attribution, use “Writence, Open Writing Provenance Protocol, profile 1.1.0, https://github.com/openauthorship/provenance-spec”. Indicate any changes. The two check scripts, [conformance/check.py](conformance/check.py) and [.github/check_examples.py](.github/check_examples.py), are available under [Apache 2.0](LICENSES/Apache-2.0.txt). Each separate verifier has its own license.
 
 ## Compare implementations
 
